@@ -10,7 +10,7 @@ public class Search {
         }
 
         if (!found) {
-            System.out.println("Tidak ada menu dengan kategori " + category);
+            System.out.println("No such category found!");
         }
     }
 }

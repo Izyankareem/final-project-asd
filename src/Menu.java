@@ -20,7 +20,7 @@ public class Menu {
     }
 
     public void print() {
-        System.out.println(name);
+        System.out.println(name + " " + sold + "x");
     }
 
     public void printDetail() {

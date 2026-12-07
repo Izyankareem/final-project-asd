@@ -1,8 +1,8 @@
-Matcha Latte;Drink;15000;5
+Matcha Latte;Drink;15000;18
 Espresso;Drink;10000;3
 Cafe Latte;Drink;15000;6
 Mocktail;Drink;12000;4
 Soto Kudus;Food;13000;2
 Donat;Food;6000;7
 Pisang Goreng;Food;8000;6
-Mie;Food;10000;3
+Mie;Food;10000;10

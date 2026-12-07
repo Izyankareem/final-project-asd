@@ -1,7 +1,7 @@
 Cafe Latte;Donat;4
 Cafe Latte;Matcha Latte;2
 Donat;Pisang Goreng;3
-Matcha Latte;Mie;2
+Matcha Latte;Mie;4
 Pisang Goreng;Espresso;2
 Pisang Goreng;Mocktail;1
 Mie;Mocktail;1
