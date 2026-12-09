@@ -1,107 +1,83 @@
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.Queue;
 
 public class Graph {
-    static LinkedHashMap<String, ArrayList<Edge>> adjList = new LinkedHashMap<>();
+    static int[][] matrix;
 
-    public static void increaseWeight(String a, String b, int amount) {
-        Edge ab = findEdge(a, b);
-        if (ab == null) {
-            addEdge(a, b, amount);
-            return;
+    public static void init(int size) {
+        matrix = new int[size][size];
+    }
+
+    public static int indexOf(String name) {
+        for (int i = 0; i < Menu.menuList.size(); i++) {
+            if (Menu.menuList.get(i).name.equals(name))
+                return i;
         }
-
-        int newWeight = ab.weight + amount;
-        adjList.get(a).remove(ab);
-        adjList.get(b).remove(findEdge(b, a));
-        addEdge(a, b, newWeight);
+        return -1;
     }
 
-    private static Edge findEdge(String from, String to) {
-        if (!adjList.containsKey(from))
-            return null;
-        for (Edge e : adjList.get(from)) {
-            if (e.to.equals(to))
-                return e;
-        }
-        return null;
+    public static void addEdge(String a, String b, int weight) {
+        int i = indexOf(a);
+        int j = indexOf(b);
+        matrix[i][j] += weight;
+        matrix[j][i] += weight;
     }
 
-    public static void addEdge(String from, String to, int weight) {
-        insertSorted(from, new Edge(to, weight));
-        insertSorted(to, new Edge(from, weight));
-    }
-
-    private static void insertSorted(String node, Edge edge) {
-        adjList.putIfAbsent(node, new ArrayList<>());
-        ArrayList<Edge> neighbors = adjList.get(node);
-
-        int i = 0;
-        while (i < neighbors.size() && neighbors.get(i).weight >= edge.weight)
-            i++;
-        neighbors.add(i, edge);
-    }
-
-    public static void bfsRecommendation(String start, int maxDepth) {
-        if (!adjList.containsKey(start)) {
-            System.out.println("No recommendation for " + start + ".");
-            return;
-        }
-
-        Queue<String> queue = new LinkedList<>();
-        HashMap<String, Integer> level = new HashMap<>();
-        HashSet<String> visited = new HashSet<>();
+    public static void bfsRecommendation(int start, int maxDepth) {
+        int n = matrix.length;
+        boolean[] visited = new boolean[n];
+        int[] level = new int[n];
+        Queue<Integer> queue = new LinkedList<>();
 
         queue.add(start);
-        visited.add(start);
-        level.put(start, 0);
+        visited[start] = true;
 
         System.out.println("\n====== RECOMMENDATIONS ======");
-        System.out.println("Because you bought " + start + ":");
+        System.out.println("Because you bought " + Menu.menuList.get(start).name + ":");
 
-        int printedLevel = 0;
+        boolean found = false;
         while (!queue.isEmpty()) {
-            String current = queue.poll();
-            int currentLevel = level.get(current);
+            int current = queue.poll();
 
-            if (currentLevel > 0) {
-                if (currentLevel != printedLevel) {
-                    printedLevel = currentLevel;
-                    System.out.println(currentLevel == 1
-                            ? "\n[Often bought together]"
-                            : "\n[You might also like - level " + currentLevel + "]");
-                }
-                System.out.println("- " + current);
+            if (level[current] > 0) {
+                System.out.println("[Level " + level[current] + "] " + Menu.menuList.get(current).name);
+                found = true;
             }
 
-            if (currentLevel == maxDepth)
+            if (level[current] == maxDepth)
                 continue;
 
-            for (Edge e : adjList.get(current)) {
-                if (!visited.contains(e.to)) {
-                    visited.add(e.to);
-                    level.put(e.to, currentLevel + 1);
-                    queue.add(e.to);
+            for (int j = 0; j < n; j++) {
+                if (matrix[current][j] > 0 && !visited[j]) {
+                    visited[j] = true;
+                    level[j] = level[current] + 1;
+                    queue.add(j);
                 }
             }
         }
+
+        if (!found)
+            System.out.println("No recommendation yet.");
         System.out.println();
     }
 
     public static void printGraph() {
+        int n = matrix.length;
         System.out.println("\n====== RECOMMENDATION GRAPH ======");
-        for (String node : adjList.keySet()) {
-            System.out.print(node + " -> ");
-            ArrayList<Edge> neighbors = adjList.get(node);
-            for (int i = 0; i < neighbors.size(); i++) {
-                Edge e = neighbors.get(i);
-                System.out.print(e.to + "(" + e.weight + ")");
-                if (i < neighbors.size() - 1)
-                    System.out.print(", ");
+        for (int i = 0; i < n; i++) {
+            System.out.println(i + " = " + Menu.menuList.get(i).name);
+        }
+
+        System.out.print("\n   ");
+        for (int j = 0; j < n; j++) {
+            System.out.printf("%3d", j);
+        }
+        System.out.println();
+
+        for (int i = 0; i < n; i++) {
+            System.out.printf("%3d", i);
+            for (int j = 0; j < n; j++) {
+                System.out.printf("%3d", matrix[i][j]);
             }
             System.out.println();
         }

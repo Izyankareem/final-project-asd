@@ -1,3 +1,4 @@
+import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Scanner;
@@ -6,9 +7,8 @@ public class Main {
     static Scanner scUserInput = new Scanner(System.in);
     static int orderCount = 0;
 
-    public static void main(String[] args) throws Exception {
-        FileManager.loadMenu();
-        FileManager.loadRecommendation();
+    public static void main(String[] args) {
+        loadData();
 
         System.out.println("================================");
         System.out.println("     WARONG PITOETOER SYSTEM");
@@ -45,6 +45,32 @@ public class Main {
         } while (true);
     }
 
+    public static void loadData() {
+        try {
+            Scanner scMenu = new Scanner(new File("src/menu.txt"));
+            while (scMenu.hasNextLine()) {
+                String[] data = scMenu.nextLine().split(";");
+                Menu.addMenu(data[0], data[1], Integer.parseInt(data[2]), Integer.parseInt(data[3]));
+            }
+            scMenu.close();
+        } catch (Exception e) {
+            System.out.println("[!] Failed to load menu.txt");
+        }
+
+        Graph.init(Menu.menuList.size());
+
+        try {
+            Scanner scRec = new Scanner(new File("src/rekomendasi.txt"));
+            while (scRec.hasNextLine()) {
+                String[] data = scRec.nextLine().split(";");
+                Graph.addEdge(data[0], data[1], Integer.parseInt(data[2]));
+            }
+            scRec.close();
+        } catch (Exception e) {
+            System.out.println("[!] Failed to load rekomendasi.txt");
+        }
+    }
+
     public static void filterByCategory() {
         System.out.println("\n--------------------------------");
         System.out.println("       FILTER BY CATEGORY");
@@ -74,7 +100,7 @@ public class Main {
         }
     }
 
-    public static void buyMenu() throws Exception {
+    public static void buyMenu() {
         LinkedHashMap<Menu, Integer> cart = new LinkedHashMap<>();
 
         while (true) {
@@ -108,7 +134,7 @@ public class Main {
             cart.put(item, cart.getOrDefault(item, 0) + qty);
             System.out.println("\n" + qty + "x " + item.name + " added to cart.");
 
-            Graph.bfsRecommendation(item.name, 2);
+            Graph.bfsRecommendation(choice - 1, 2);
 
             System.out.print("Add another item? (y/n): ");
             if (!scUserInput.next().equalsIgnoreCase("y"))
@@ -121,7 +147,7 @@ public class Main {
         checkout(cart);
     }
 
-    public static void checkout(LinkedHashMap<Menu, Integer> cart) throws Exception {
+    public static void checkout(LinkedHashMap<Menu, Integer> cart) {
         orderCount++;
         int totalQty = 0;
         int totalPrice = 0;
@@ -146,7 +172,7 @@ public class Main {
         ArrayList<Menu> cartItems = new ArrayList<>(cart.keySet());
         for (int i = 0; i < cartItems.size(); i++) {
             for (int j = i + 1; j < cartItems.size(); j++) {
-                Graph.increaseWeight(cartItems.get(i).name, cartItems.get(j).name, 1);
+                Graph.addEdge(cartItems.get(i).name, cartItems.get(j).name, 1);
             }
         }
 
@@ -184,7 +210,6 @@ public class Main {
     }
 
     public static void sortBySold(String direction) {
-        // Salin ke array supaya urutan asli menuList (dan menu.txt) tidak berubah
         Menu[] arr = Menu.menuList.toArray(new Menu[0]);
 
         boolean ascending = direction.equalsIgnoreCase("asc");
