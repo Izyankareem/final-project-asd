@@ -63,21 +63,20 @@ public class Graph {
 
     public static void printGraph() {
         int n = matrix.length;
-        System.out.println("\n====== RECOMMENDATION GRAPH ======");
+        System.out.println("\n====== MENU RECOMMENDATION ======");
         for (int i = 0; i < n; i++) {
-            System.out.println(i + " = " + Menu.menuList.get(i).name);
-        }
+            System.out.println(Menu.menuList.get(i).name + ":");
 
-        System.out.print("\n   ");
-        for (int j = 0; j < n; j++) {
-            System.out.printf("%3d", j);
-        }
-        System.out.println();
-
-        for (int i = 0; i < n; i++) {
-            System.out.printf("%3d", i);
+            boolean hasEdge = false;
             for (int j = 0; j < n; j++) {
-                System.out.printf("%3d", matrix[i][j]);
+                if (matrix[i][j] > 0) {
+                    System.out.println("-> " + Menu.menuList.get(j).name + " (" + matrix[i][j] + "x)");
+                    hasEdge = true;
+                }
+            }
+
+            if (!hasEdge) {
+                System.out.println("(no connection)");
             }
             System.out.println();
         }

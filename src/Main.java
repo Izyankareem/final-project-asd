@@ -39,6 +39,10 @@ public class Main {
                     Graph.printGraph();
                     break;
 
+                case "5":
+                    searchMenu();
+                    break;
+
                 default:
                     System.out.println("\n[!] Invalid input! Please try again.");
             }
@@ -60,14 +64,14 @@ public class Main {
         Graph.init(Menu.menuList.size());
 
         try {
-            Scanner scRec = new Scanner(new File("src/rekomendasi.txt"));
+            Scanner scRec = new Scanner(new File("src/recommendation.txt"));
             while (scRec.hasNextLine()) {
                 String[] data = scRec.nextLine().split(";");
                 Graph.addEdge(data[0], data[1], Integer.parseInt(data[2]));
             }
             scRec.close();
         } catch (Exception e) {
-            System.out.println("[!] Failed to load rekomendasi.txt");
+            System.out.println("[!] Failed to load recommendation.txt");
         }
     }
 
@@ -131,7 +135,7 @@ public class Main {
             }
 
             Menu item = Menu.menuList.get(choice - 1);
-            cart.put(item, cart.getOrDefault(item, 0) + qty);
+            cart.merge(item, qty, Integer::sum);
             System.out.println("\n" + qty + "x " + item.name + " added to cart.");
 
             Graph.bfsRecommendation(choice - 1, 2);
@@ -213,12 +217,22 @@ public class Main {
         Menu[] arr = Menu.menuList.toArray(new Menu[0]);
 
         boolean ascending = direction.equalsIgnoreCase("asc");
-        Sort.mergeSortMenu(arr, ascending);
+        Sort.mergeSortBySold(arr, ascending);
 
         System.out.println("\n====== MENU BY SOLD (" + (ascending ? "ASC" : "DESC") + ") ======");
         for (int i = 0; i < arr.length; i++) {
             System.out.printf("%d. %-14s %3dx%n", i + 1, arr[i].name, arr[i].sold);
         }
+    }
+
+    public static void searchMenu() {
+        System.out.println("\n--------------------------------");
+        System.out.println("        SEARCH MENU BY NAME");
+        System.out.println("--------------------------------");
+        System.out.print("Enter menu name: ");
+        scUserInput.nextLine();
+        String keyword = scUserInput.nextLine();
+        Search.searchByName(keyword);
     }
 
     public static void showMainMenu() {
@@ -229,6 +243,7 @@ public class Main {
         System.out.println("[2] Sort menu by sold");
         System.out.println("[3] Buy menu");
         System.out.println("[4] Show recommendation graph");
+        System.out.println("[5] Search menu by name");
         System.out.println("[0] Exit");
         System.out.println("--------------------------------");
         System.out.print("Select service: ");

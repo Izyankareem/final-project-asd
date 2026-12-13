@@ -16,7 +16,7 @@ public class FileManager {
 
     public static void saveRecommendation() {
         try {
-            PrintWriter pw = new PrintWriter(new File("src/rekomendasi.txt"));
+            PrintWriter pw = new PrintWriter(new File("src/recommendation.txt"));
             int n = Graph.matrix.length;
             for (int i = 0; i < n; i++) {
                 for (int j = i + 1; j < n; j++) {
@@ -27,7 +27,7 @@ public class FileManager {
             }
             pw.close();
         } catch (Exception e) {
-            System.out.println("[!] Failed to save rekomendasi.txt");
+            System.out.println("[!] Failed to save recommendation.txt");
         }
     }
 }
