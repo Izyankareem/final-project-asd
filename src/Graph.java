@@ -39,8 +39,10 @@ public class Graph {
         while (!queue.isEmpty()) {
             int current = queue.poll();
 
-            if (level[current] > 0) {
-                System.out.println("[Level " + level[current] + "] " + Menu.menuList.get(current).name);
+            int weight = matrix[start][current];
+            if (level[current] > 0 && weight > 1) {
+                Menu menu = Menu.menuList.get(current);
+                System.out.println("[Level " + level[current] + "] " + menu.name + " " + weight + "x sold together");
                 found = true;
             }
 
@@ -48,6 +50,7 @@ public class Graph {
                 continue;
 
             for (int j = 0; j < n; j++) {
+                // Check if there is any connection between selected menu and next menu
                 if (matrix[current][j] > 0 && !visited[j]) {
                     visited[j] = true;
                     level[j] = level[current] + 1;
@@ -63,9 +66,9 @@ public class Graph {
 
     public static void printGraph() {
         int n = matrix.length;
-        System.out.println("\n====== MENU RECOMMENDATION ======");
+        System.out.println("\n====== FREQUENTLY BOUGHT TOGETHER ======");
         for (int i = 0; i < n; i++) {
-            System.out.println(Menu.menuList.get(i).name + ":");
+            System.out.println(Menu.menuList.get(i).name + " is often bought with:");
 
             boolean hasEdge = false;
             for (int j = 0; j < n; j++) {
@@ -76,7 +79,7 @@ public class Graph {
             }
 
             if (!hasEdge) {
-                System.out.println("(no connection)");
+                System.out.println("(never bought with other menu yet)");
             }
             System.out.println();
         }

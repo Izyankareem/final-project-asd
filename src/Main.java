@@ -1,4 +1,3 @@
-import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Scanner;
@@ -40,7 +39,7 @@ public class Main {
                     break;
 
                 case "5":
-                    searchMenu();
+                    showSearchMenu();
                     break;
 
                 default:
@@ -50,31 +49,24 @@ public class Main {
     }
 
     public static void loadData() {
-        try {
-            Scanner scMenu = new Scanner(new File("src/menu.txt"));
-            while (scMenu.hasNextLine()) {
-                String[] data = scMenu.nextLine().split(";");
-                Menu.addMenu(data[0], data[1], Integer.parseInt(data[2]), Integer.parseInt(data[3]));
-            }
-            scMenu.close();
-        } catch (Exception e) {
-            System.out.println("[!] Failed to load menu.txt");
+        Scanner scMenu = new Scanner(Main.class.getResourceAsStream("menu.txt"));
+        while (scMenu.hasNextLine()) {
+            String[] data = scMenu.nextLine().split(";");
+            Menu.addMenu(data[0], data[1], Integer.parseInt(data[2]), Integer.parseInt(data[3]));
         }
+        scMenu.close();
 
         Graph.init(Menu.menuList.size());
 
-        try {
-            Scanner scRec = new Scanner(new File("src/recommendation.txt"));
-            while (scRec.hasNextLine()) {
-                String[] data = scRec.nextLine().split(";");
-                Graph.addEdge(data[0], data[1], Integer.parseInt(data[2]));
-            }
-            scRec.close();
-        } catch (Exception e) {
-            System.out.println("[!] Failed to load recommendation.txt");
+        Scanner scRec = new Scanner(Main.class.getResourceAsStream("recommendation.txt"));
+        while (scRec.hasNextLine()) {
+            String[] data = scRec.nextLine().split(";");
+            Graph.addEdge(data[0], data[1], Integer.parseInt(data[2]));
         }
+        scRec.close();
     }
 
+    // Linear search
     public static void filterByCategory() {
         System.out.println("\n--------------------------------");
         System.out.println("       FILTER BY CATEGORY");
@@ -84,7 +76,7 @@ public class Main {
         System.out.println("[0] Back to main menu");
         System.out.println("--------------------------------");
         System.out.print("Select category: ");
-        int userInput = scUserInput.nextInt();
+        int userInput = checkIsNumber(scUserInput.next());
 
         switch (userInput) {
             case 1:
@@ -105,6 +97,7 @@ public class Main {
     }
 
     public static void buyMenu() {
+        // ordered by insertion
         LinkedHashMap<Menu, Integer> cart = new LinkedHashMap<>();
 
         while (true) {
@@ -116,9 +109,19 @@ public class Main {
                 System.out.println("[" + (i + 1) + "] " + m.name + " - Rp" + m.price);
             }
             System.out.println("[0] " + (cart.isEmpty() ? "Back to main menu" : "Finish & checkout"));
+            if (!cart.isEmpty())
+                System.out.println("[C] Cancel order");
             System.out.println("--------------------------------");
             System.out.print("Select menu to buy: ");
-            int choice = scUserInput.nextInt();
+            String input = scUserInput.next();
+
+            if (!cart.isEmpty() && input.equalsIgnoreCase("c")) {
+                if (confirmCancel())
+                    return;
+                continue;
+            }
+
+            int choice = checkIsNumber(input);
 
             if (choice == 0)
                 break;
@@ -128,9 +131,9 @@ public class Main {
             }
 
             System.out.print("Quantity: ");
-            int qty = scUserInput.nextInt();
+            int qty = checkIsNumber(scUserInput.next());
             if (qty < 1) {
-                System.out.println("\n[!] Quantity must be at least 1.");
+                System.out.println("\n[!] Quantity must be a number of at least 1.");
                 continue;
             }
 
@@ -140,8 +143,24 @@ public class Main {
 
             Graph.bfsRecommendation(choice - 1, 2);
 
-            System.out.print("Add another item? (y/n): ");
-            if (!scUserInput.next().equalsIgnoreCase("y"))
+            String answer;
+            while (true) {
+                System.out.print("Add another item? (y = yes, n = checkout, c = cancel order): ");
+                answer = scUserInput.next();
+
+                if (answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("n"))
+                    break;
+
+                if (answer.equalsIgnoreCase("c")) {
+                    if (confirmCancel())
+                        return;
+                    continue;
+                }
+
+                System.out.println("\n[!] Invalid input! Please type y, n, or c.");
+            }
+
+            if (answer.equalsIgnoreCase("n"))
                 break;
         }
 
@@ -194,7 +213,7 @@ public class Main {
         System.out.println("[0] Back to main menu");
         System.out.println("--------------------------------");
         System.out.print("Select order: ");
-        int userInput = scUserInput.nextInt();
+        int userInput = checkIsNumber(scUserInput.next());
 
         switch (userInput) {
             case 1:
@@ -225,7 +244,7 @@ public class Main {
         }
     }
 
-    public static void searchMenu() {
+    public static void showSearchMenu() {
         System.out.println("\n--------------------------------");
         System.out.println("        SEARCH MENU BY NAME");
         System.out.println("--------------------------------");
@@ -242,10 +261,28 @@ public class Main {
         System.out.println("[1] Filter menu by category");
         System.out.println("[2] Sort menu by sold");
         System.out.println("[3] Buy menu");
-        System.out.println("[4] Show recommendation graph");
+        System.out.println("[4] Show frequently bought together");
         System.out.println("[5] Search menu by name");
         System.out.println("[0] Exit");
         System.out.println("--------------------------------");
         System.out.print("Select service: ");
+    }
+
+    public static int checkIsNumber(String input) {
+        try {
+            return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    public static boolean confirmCancel() {
+        System.out.print("Are you sure you want to cancel this order? (y/n): ");
+        if (scUserInput.next().equalsIgnoreCase("y")) {
+            System.out.println("\nOrder cancelled. Nothing was saved.");
+            return true;
+        }
+        System.out.println("\nCancel aborted. Your cart is kept.");
+        return false;
     }
 }

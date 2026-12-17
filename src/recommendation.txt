@@ -1,8 +1,10 @@
-Cafe Latte;Donat;4
-Cafe Latte;Matcha Latte;2
-Donat;Pisang Goreng;3
+Matcha Latte;Espresso;1
+Matcha Latte;Cafe Latte;2
+Matcha Latte;Donat;1
 Matcha Latte;Mie;4
-Pisang Goreng;Espresso;2
-Pisang Goreng;Mocktail;1
-Mie;Mocktail;1
+Espresso;Pisang Goreng;2
+Cafe Latte;Donat;4
 Mocktail;Soto Kudus;2
+Mocktail;Pisang Goreng;1
+Mocktail;Mie;1
+Donat;Pisang Goreng;3
